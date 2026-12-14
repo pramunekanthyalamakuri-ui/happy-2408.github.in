@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prediction History &mdash; MolecularAI</title>
+  <meta
+    name="description"
+    content="Review past molecular analyses, calculated descriptor runs, and illustrative sample records."
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="js/molecule-library-data.js"></script>
+  <script defer src="js/components.js"></script>
+  <script defer src="js/prediction-history.js"></script>
+</head>
+<body>
+  <header id="site-header" data-active="history"></header>
+
+  <main class="dash-animate-page">
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-label">Analysis Log</span>
+        <h1 class="page-title">Prediction History</h1>
+        <p class="page-lead">
+          Review analyses logged from Prediction Lab, re-open compounds for further inspection, or export recorded results as CSV.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="history-list-heading">
+      <div class="container">
+        <h2 id="history-list-heading" class="section-title" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;">
+          Prediction History Table
+        </h2>
+
+        <div id="history-mode-notice" class="demo-mode-banner" style="font-family: var(--font-sans); font-weight: 400;"></div>
+
+        <div class="lib-controls">
+          <div class="explorer-toolbar-row">
+            <div class="lib-search-row">
+              <input
+                id="history-search-input"
+                class="lib-search-input"
+                type="search"
+                aria-label="Filter prediction history"
+                placeholder="Filter history by molecule name, formula, or SMILES&hellip;"
+                autocomplete="off"
+              />
+              <button id="history-clear-search-btn" class="btn btn-secondary" type="button" disabled>
+                Clear
+              </button>
+            </div>
+
+            <button id="history-export-btn" class="btn btn-secondary" type="button">
+              Export CSV
+            </button>
+
+            <button id="history-clear-btn" class="btn btn-secondary" type="button" disabled>
+              Clear User History
+            </button>
+          </div>
+          <span id="history-count" class="lib-result-count"></span>
+        </div>
+
+        <section class="lab-panel" aria-label="Recorded molecular analyses">
+          <div class="lab-panel-header">
+            <h2 class="lab-panel-title">Recorded Analyses</h2>
+            <span class="lab-panel-tag">Local Browser History</span>
+          </div>
+
+          <div class="lab-panel-body">
+            <div class="table-scroll-wrap">
+              <table class="results-table" aria-label="Prediction history records">
+                <thead>
+                  <tr>
+                    <th>Molecule</th>
+                    <th>SMILES</th>
+                    <th>Mol. Weight</th>
+                    <th>LogP</th>
+                    <th>TPSA</th>
+                    <th>Source / Time</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>

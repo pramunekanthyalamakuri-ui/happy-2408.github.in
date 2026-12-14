@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About MolecularAI &mdash; Project Documentation, Team &amp; References</title>
+  <meta
+    name="description"
+    content="Academic documentation, objectives, methodology, system architecture, technologies, team placeholders, limitations, and references for MolecularAI."
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="js/molecule-library-data.js"></script>
+  <script defer src="js/components.js"></script>
+</head>
+<body>
+  <header id="site-header" data-active="about"></header>
+
+  <main class="dash-animate-page">
+    <!-- 1. About MolecularAI -->
+    <section class="page-hero" aria-labelledby="about-heading">
+      <div class="container">
+        <span class="section-label">Project Documentation</span>
+        <h1 id="about-heading" class="page-title">About MolecularAI</h1>
+        <div class="about-prose" style="margin-top: 0.9rem;">
+          <p>
+            MolecularAI is a student project exploring the use of computational chemistry and machine learning for molecular property analysis. The project focuses on representing molecular structures, understanding molecular descriptors, and exploring how computational methods can be used to estimate chemical properties.
+          </p>
+          <p>
+            The website provides an interface for entering molecular structures, viewing 2D representations, exploring selected molecular properties, and comparing molecules. It is designed to introduce the basic workflow of molecular analysis in an accessible way.
+          </p>
+        </div>
+
+        <nav class="doc-toc" aria-label="Documentation sections">
+          <a class="doc-toc-link" href="#objectives">Objectives</a>
+          <a class="doc-toc-link" href="#methodology">Methodology</a>
+          <a class="doc-toc-link" href="#architecture">System Architecture</a>
+          <a class="doc-toc-link" href="#technologies">Technologies Used</a>
+          <a class="doc-toc-link" href="#team">Project Team</a>
+          <a class="doc-toc-link" href="#limitations">Limitations</a>
+          <a class="doc-toc-link" href="#future-scope">Future Scope</a>
+          <a class="doc-toc-link" href="#references">References</a>
+          <a class="doc-toc-link" href="#acknowledgements">Acknowledgements</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 2. Project Objectives -->
+    <section id="objectives" class="section" aria-labelledby="objectives-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">01 / Goals</span>
+          <h2 id="objectives-heading" class="section-title">Objectives</h2>
+        </div>
+
+        <ol class="objectives-list">
+          <li class="objectives-item">
+            <span class="objectives-num">01</span>
+            <span class="objectives-text">Explore molecular representations such as SMILES.</span>
+          </li>
+          <li class="objectives-item">
+            <span class="objectives-num">02</span>
+            <span class="objectives-text">Understand how molecular structures relate to chemical properties.</span>
+          </li>
+          <li class="objectives-item">
+            <span class="objectives-num">03</span>
+            <span class="objectives-text">Learn about molecular descriptors used in computational chemistry.</span>
+          </li>
+          <li class="objectives-item">
+            <span class="objectives-num">04</span>
+            <span class="objectives-text">Explore machine learning concepts in molecular analysis.</span>
+          </li>
+          <li class="objectives-item">
+            <span class="objectives-num">05</span>
+            <span class="objectives-text">Develop an interactive web interface for molecular exploration.</span>
+          </li>
+          <li class="objectives-item">
+            <span class="objectives-num">06</span>
+            <span class="objectives-text">Understand the limitations of predicted molecular properties.</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. Project Methodology -->
+    <section id="methodology" class="section section--surface" aria-labelledby="methodology-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">02 / Workflow</span>
+          <h2 id="methodology-heading" class="section-title">Project Methodology</h2>
+          <p class="section-lead">
+            A structured five-step process connecting molecular input to chemical property display.
+          </p>
+        </div>
+
+        <div class="workflow-5" role="list" aria-label="Five-step project methodology">
+          <div class="workflow-5-step" role="listitem">
+            <span class="workflow-5-index">Step 1</span>
+            <span class="workflow-5-label">Molecular Input</span>
+            <span class="workflow-5-sub">
+              The user enters a molecule using a supported molecular representation.
+            </span>
+          </div>
+
+          <div class="workflow-5-connector" aria-hidden="true">
+            <svg class="workflow-5-arrow-desktop" width="18" height="12" viewBox="0 0 18 12" fill="none">
+              <line x1="1" y1="6" x2="15" y2="6" stroke="currentColor" stroke-width="1.4" />
+              <polyline points="11,2 16,6 11,10" stroke="currentColor" stroke-width="1.4" fill="none" />
+            </svg>
+            <svg class="workflow-5-arrow-mobile" width="14" height="18" viewBox="0 0 14 18" fill="none">
+              <line x1="7" y1="1" x2="7" y2="15" stroke="currentColor" stroke-width="1.4" />
+              <polyline points="3,11 7,16 11,11" stroke="currentColor" stroke-width="1.4" fill="none" />
+            </svg>
+          </div>
+
+          <div class="workflow-5-step" role="listitem">
+            <span class="workflow-5-index">Step 2</span>
+            <span class="workflow-5-label">Molecular Processing</span>
+            <span class="workflow-5-sub">
+              The structure is processed using a chemistry library, if connected.
+            </span>
+          </div>
+
+          <div class="workflow-5-connector" aria-hidden="true">
+            <svg class="workflow-5-arrow-desktop" width="18" height="12" viewBox="0 0 18 12" fill="none">
+              <line x1="1" y1="6" x2="15" y2="6" stroke="currentColor" stroke-width="1.4" />
+              <polyline points="11,2 16,6 11,10" stroke="currentColor" stroke-width="1.4" fill="none" />
+            </svg>
+            <svg class="workflow-5-arrow-mobile" width="14" height="18" viewBox="0 0 14 18" fill="none">
+              <line x1="7" y1="1" x2="7" y2="15" stroke="currentColor" stroke-width="1.4" />
+              <polyline points="3,11 7,16 11,11" stroke="currentColor" stroke-width="1.4" fill="none" />
+            </svg>
+          </div>
+
+          <div class="workflow-5-step" role="listitem">
+            <span class="workflow-5-index">Step 3</span>
+            <span class="workflow-5-label">Descriptor Generation</span>
+            <span class="workflow-5-sub">
+              Relevant numerical descriptors are calculated when supported.
+            </span>
+          </div>
+
+          <div class="workflow-5-connector" aria-hidden="true">
+            <svg class="workflow-5-arrow-desktop" width="18" height="12" viewBox="0 0 18 12" fill="none">
+              <line x1="1" y1="6" x2="15" y2="6" stroke="currentColor" stroke-width="1.4" />
+              <polyline points="11,2 16,6 11,10" stroke="currentColor" stroke-width="1.4" fill="none" />
+            </svg>
+            <svg class="workflow-5-arrow-mobile" width="14" height="18" viewBox="0 0 14 18" fill="none">
+              <line x1="7" y1="1" x2="7" y2="15" stroke="currentColor" stroke-width="1.4" />
+              <polyline points="3,11 7,16 11,11" stroke="currentColor" stroke-width="1.4" fill="none" />
+            </svg>
+          </div>
+
+          <div class="workflow-5-step" role="listitem">
+            <span class="workflow-5-index">Step 4</span>
+            <span class="workflow-5-label">Property Analysis</span>
+            <span class="workflow-5-sub">
+              Computational methods or machine learning models can be used to estimate selected properties when available.
+            </span>
+          </div>
+
+          <div class="workflow-5-connector" aria-hidden="true">
+            <svg class="workflow-5-arrow-desktop" width="18" height="12" viewBox="0 0 18 12" fill="none">
+              <line x1="1" y1="6" x2="15" y2="6" stroke="currentColor" stroke-width="1.4" />
+              <polyline points="11,2 16,6 11,10" stroke="currentColor" stroke-width="1.4" fill="none" />
+            </svg>
+            <svg class="workflow-5-arrow-mobile" width="14" height="18" viewBox="0 0 14 18" fill="none">
+              <line x1="7" y1="1" x2="7" y2="15" stroke="currentColor" stroke-width="1.4" />
+              <polyline points="3,11 7,16 11,11" stroke="currentColor" stroke-width="1.4" fill="none" />
+            </svg>
+          </div>
+
+          <div class="workflow-5-step" role="listitem">
+            <span class="workflow-5-index">Step 5</span>
+            <span class="workflow-5-label">Results Display</span>
+            <span class="workflow-5-sub">
+              Molecular information and available results are displayed in the website interface.
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. System Architecture -->
+    <section id="architecture" class="section" aria-labelledby="architecture-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">03 / Architecture</span>
+          <h2 id="architecture-heading" class="section-title">System Architecture</h2>
+          <p class="section-lead">
+            Component layers distinguishing modules currently implemented in the browser from backend components that remain planned or not connected.
+          </p>
+        </div>
+
+        <div class="arch-diagram" role="list" aria-label="System architecture layers">
+          <div class="arch-layer arch-layer--implemented" role="listitem">
+            <div>
+              <span class="arch-layer-title">User Interface</span>
+              <span class="arch-layer-desc">Responsive multi-page web interface for navigation, documentation, and interactive tools.</span>
+            </div>
+            <span class="arch-status-tag arch-status-tag--active">Implemented</span>
+          </div>
+
+          <div class="arch-connector" aria-hidden="true">&darr;</div>
+
+          <div class="arch-layer arch-layer--implemented" role="listitem">
+            <div>
+              <span class="arch-layer-title">Molecule Input</span>
+              <span class="arch-layer-desc">SMILES entry, predefined examples, character checks, and sample library selection.</span>
+            </div>
+            <span class="arch-status-tag arch-status-tag--active">Implemented</span>
+          </div>
+
+          <div class="arch-connector" aria-hidden="true">&darr;</div>
+
+          <div class="arch-layer arch-layer--implemented" role="listitem">
+            <div>
+              <span class="arch-layer-title">Molecular Processing</span>
+              <span class="arch-layer-desc">Client-side SMILES parsing and 2D SVG rendering via OpenChemLib.</span>
+            </div>
+            <span class="arch-status-tag arch-status-tag--active">Implemented (Client-side)</span>
+          </div>
+
+          <div class="arch-connector" aria-hidden="true">&darr;</div>
+
+          <div class="arch-layer arch-layer--implemented" role="listitem">
+            <div>
+              <span class="arch-layer-title">Descriptor / Feature Extraction</span>
+              <span class="arch-layer-desc">OpenChemLib physicochemical descriptors in Compare; not yet connected in the Prediction workflow.</span>
+            </div>
+            <span class="arch-status-tag">Partial (Compare Only)</span>
+          </div>
+
+          <div class="arch-connector" aria-hidden="true">&darr;</div>
+
+          <div class="arch-layer arch-layer--planned" role="listitem">
+            <div>
+              <span class="arch-layer-title">Prediction Engine</span>
+              <span class="arch-layer-desc">Backend API and trained machine learning property prediction models.</span>
+            </div>
+            <span class="arch-status-tag">Planned / Not Connected</span>
+          </div>
+
+          <div class="arch-connector" aria-hidden="true">&darr;</div>
+
+          <div class="arch-layer arch-layer--implemented" role="listitem">
+            <div>
+              <span class="arch-layer-title">Results Visualization</span>
+              <span class="arch-layer-desc">Analysis dashboard, unit-separated charts, comparison table, and CSV export.</span>
+            </div>
+            <span class="arch-status-tag arch-status-tag--active">Implemented (Frontend)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Technology Stack -->
+    <section id="technologies" class="section section--surface" aria-labelledby="tech-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">04 / Implementation</span>
+          <h2 id="tech-heading" class="section-title">Technologies Used</h2>
+        </div>
+
+        <div class="doc-table-panel">
+          <div class="table-scroll-wrap">
+            <table class="doc-table" aria-label="Technologies used in MolecularAI">
+              <thead>
+                <tr>
+                  <th>Layer</th>
+                  <th>Technology / Current Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="doc-table-key">Frontend</td>
+                  <td>Static HTML5 and CSS3 (no external CSS or UI framework)</td>
+                </tr>
+                <tr>
+                  <td class="doc-table-key">Programming Language</td>
+                  <td>Vanilla JavaScript (ES6+)</td>
+                </tr>
+                <tr>
+                  <td class="doc-table-key">Chemistry Library</td>
+                  <td>OpenChemLib (<code>openchemlib@9.26.0</code> loaded client-side via jsDelivr CDN)</td>
+                </tr>
+                <tr>
+                  <td class="doc-table-key">Visualization</td>
+                  <td>Interactive HTML5 Canvas 3D Ball-and-Stick Viewer, OpenChemLib 2D SVG drawings, and unit-separated scientific bar charts</td>
+                </tr>
+                <tr>
+                  <td class="doc-table-key">Prediction Model</td>
+                  <td>Client-side OpenChemLib descriptor engine + reference constants (no external ML backend server connected)</td>
+                </tr>
+                <tr>
+                  <td class="doc-table-key">Data Source</td>
+                  <td>Curated local database of 61 reference molecules across 6 chemical categories and browser localStorage history (no external database connected)</td>
+                </tr>
+                <tr>
+                  <td class="doc-table-key">Local Dev Server</td>
+                  <td>Zero-dependency Node.js HTTP dev server (<code>npm run dev</code> via <code>dev-server.mjs</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Project Team (Editable Placeholders) -->
+    <section id="team" class="section" aria-labelledby="team-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">05 / Contributors</span>
+          <h2 id="team-heading" class="section-title">Project Team</h2>
+          <p class="section-lead">
+            Editable student team roster placeholders for project submission.
+          </p>
+        </div>
+
+        <!-- Edit Name, Role, and Contribution cells below before final submission -->
+        <div class="doc-table-panel">
+          <div class="table-scroll-wrap">
+            <table class="doc-table" aria-label="Project team member placeholders">
+              <thead>
+                <tr>
+                  <th>Slot</th>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Contribution</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="doc-table-key">Team Member 1</td>
+                  <td>[Member 1 Name]</td>
+                  <td>[Role]</td>
+                  <td>[Contribution summary]</td>
+                </tr>
+                <tr>
+                  <td class="doc-table-key">Team Member 2</td>
+                  <td>[Member 2 Name]</td>
+                  <td>[Role]</td>
+                  <td>[Contribution summary]</td>
+                </tr>
+                <tr>
+                  <td class="doc-table-key">Team Member 3</td>
+                  <td>[Member 3 Name]</td>
+                  <td>[Role]</td>
+                  <td>[Contribution summary]</td>
+                </tr>
+                <tr>
+                  <td class="doc-table-key">Team Member 4</td>
+                  <td>[Member 4 Name]</td>
+                  <td>[Role]</td>
+                  <td>[Contribution summary]</td>
+                </tr>
+                <tr>
+                  <td class="doc-table-key">Team Member 5</td>
+                  <td>[Member 5 Name]</td>
+                  <td>[Role]</td>
+                  <td>[Contribution summary]</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Limitations & 8. Future Scope -->
+    <section class="section section--surface" aria-labelledby="limitations-heading">
+      <div class="container">
+        <div class="doc-two-col">
+          <div id="limitations" style="scroll-margin-top: calc(var(--nav-height) + 1rem);">
+            <span class="section-label">06 / Scope Boundaries</span>
+            <h2 id="limitations-heading" class="section-title">Limitations</h2>
+            <ul class="doc-ruled-list">
+              <li>Predictions depend on the quality of input molecular data.</li>
+              <li>Different models may produce different estimates.</li>
+              <li>Not every molecular property is supported by the current system.</li>
+              <li>Predictions are not a replacement for experimental measurements.</li>
+              <li>Model validation is necessary before scientific conclusions can be drawn.</li>
+              <li>Some website features may remain demonstration interfaces until their computational engines are connected.</li>
+            </ul>
+          </div>
+
+          <div id="future-scope" style="scroll-margin-top: calc(var(--nav-height) + 1rem);">
+            <span class="section-label">07 / Next Steps</span>
+            <h2 class="section-title">Future Scope</h2>
+            <ul class="doc-ruled-list">
+              <li>Integration of a real molecular property prediction model.</li>
+              <li>Expansion of the supported molecule library.</li>
+              <li>Improved property visualization.</li>
+              <li>Model validation using published datasets.</li>
+              <li>Additional molecular descriptors.</li>
+              <li>Exporting detailed scientific reports.</li>
+              <li>Improving accessibility and mobile usability.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. References & Learning Resources -->
+    <section id="references" class="section" aria-labelledby="references-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">08 / Sources</span>
+          <h2 id="references-heading" class="section-title">References &amp; Learning Resources</h2>
+          <p class="section-lead">
+            Official documentation and peer-reviewed resources related to molecular representations, cheminformatics, and machine learning in chemistry.
+          </p>
+        </div>
+
+        <ol class="ref-list">
+          <li class="ref-item">
+            <span class="ref-index">[01]</span>
+            <div>
+              <span class="ref-category">Molecular Representations &amp; SMILES</span>
+              <p class="ref-title">Daylight Chemical Information Systems &mdash; SMILES: A Simplified Chemical Language</p>
+              <a
+                class="ref-link"
+                href="https://www.daylight.com/dayhtml/doc/theory/theory.smiles.html"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                https://www.daylight.com/dayhtml/doc/theory/theory.smiles.html
+              </a>
+            </div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-index">[02]</span>
+            <div>
+              <span class="ref-category">Cheminformatics &amp; RDKit Documentation</span>
+              <p class="ref-title">RDKit: Open-Source Cheminformatics Software Documentation</p>
+              <a
+                class="ref-link"
+                href="https://www.rdkit.org/docs/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                https://www.rdkit.org/docs/
+              </a>
+            </div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-index">[03]</span>
+            <div>
+              <span class="ref-category">Browser Chemistry Library</span>
+              <p class="ref-title">OpenChemLib JavaScript Port (cheminfo/openchemlib-js)</p>
+              <a
+                class="ref-link"
+                href="https://github.com/cheminfo/openchemlib-js"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                https://github.com/cheminfo/openchemlib-js
+              </a>
+            </div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-index">[04]</span>
+            <div>
+              <span class="ref-category">Molecular Property Prediction &amp; Machine Learning</span>
+              <p class="ref-title">
+                Wu, Z., Ramsundar, B., Feinberg, E. N., Gomes, J., Geniesse, C., Pappu, A. S., Leswing, K., &amp; Pande, V. (2018). MoleculeNet: a benchmark for molecular machine learning. <em>Chemical Science</em>.
+              </p>
+              <a
+                class="ref-link"
+                href="https://doi.org/10.1039/c7sc02664a"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                https://doi.org/10.1039/c7sc02664a
+              </a>
+            </div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-index">[05]</span>
+            <div>
+              <span class="ref-category">Computational Chemistry Resource</span>
+              <p class="ref-title">PubChem &mdash; National Center for Biotechnology Information (NCBI)</p>
+              <a
+                class="ref-link"
+                href="https://pubchem.ncbi.nlm.nih.gov"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                https://pubchem.ncbi.nlm.nih.gov
+              </a>
+            </div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-index">[06]</span>
+            <div>
+              <span class="ref-category">Machine Learning Documentation</span>
+              <p class="ref-title">scikit-learn: Machine Learning in Python Documentation</p>
+              <a
+                class="ref-link"
+                href="https://scikit-learn.org/stable/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                https://scikit-learn.org/stable/
+              </a>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 10. Acknowledgements -->
+    <section id="acknowledgements" class="section section--surface" aria-labelledby="ack-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">09 / Acknowledgements</span>
+          <h2 id="ack-heading" class="section-title">Acknowledgements</h2>
+        </div>
+
+        <!-- Edit acknowledgement text below with specific guide and department details when finalized -->
+        <div class="ack-box">
+          <p class="ack-text">
+            We would like to thank our faculty guide and department for their guidance and support throughout this project.
+          </p>
+          <p class="ack-note">
+            Placeholder text &mdash; update with project-specific acknowledgement details prior to final submission.
+          </p>
+        </div>
+
+        <div class="btn-group overview-actions">
+          <a class="btn btn-primary" href="predict.html">Open Prediction Workspace</a>
+          <a class="btn btn-secondary" href="index.html">Return to Homepage</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>

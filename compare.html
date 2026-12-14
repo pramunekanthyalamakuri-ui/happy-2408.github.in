@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Molecule Comparison &mdash; MolecularAI</title>
+  <meta
+    name="description"
+    content="Compare molecular structures and explore differences in their chemical properties."
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="js/molecule-library-data.js"></script>
+  <script defer src="js/molecule-renderer.js"></script>
+  <script defer src="js/components.js"></script>
+  <script defer src="js/molecule-compare.js"></script>
+</head>
+<body>
+  <header id="site-header" data-active="compare"></header>
+
+  <main class="dash-animate-page">
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-label">Comparative Analysis</span>
+        <h1 class="page-title">Molecule Comparison</h1>
+        <p class="page-lead">
+          Compare molecular structures and explore differences in their chemical properties.
+        </p>
+      </div>
+    </section>
+
+    <!-- Molecule A & Molecule B Input Panels -->
+    <section class="section" aria-labelledby="compare-inputs-heading">
+      <div class="container">
+        <h2 id="compare-inputs-heading" class="section-title" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;">
+          Molecule A and Molecule B Inputs
+        </h2>
+
+        <div class="compare-columns">
+          <!-- Molecule A Panel -->
+          <section class="lab-panel" aria-labelledby="panel-mol-a-heading">
+            <div class="lab-panel-header">
+              <h2 id="panel-mol-a-heading" class="lab-panel-title">Molecule A</h2>
+              <span id="compare-status-a" class="viewer-status-pill">No molecule entered</span>
+            </div>
+
+            <div class="lab-panel-body">
+              <div class="field-group">
+                <span class="details-label">Molecule Name</span>
+                <p id="compare-name-a" class="details-value details-value--muted">None entered</p>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="compare-select-a" style="margin-bottom: 0.35rem;">
+                  Example Molecule
+                </label>
+                <select id="compare-select-a" class="lab-select">
+                  <option value="">Select an example molecule&hellip;</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="compare-smiles-a" style="margin-bottom: 0.35rem;">
+                  SMILES Input
+                </label>
+                <textarea
+                  id="compare-smiles-a"
+                  class="smiles-textarea"
+                  rows="3"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  placeholder="Enter SMILES for Molecule A&hellip;"
+                ></textarea>
+              </div>
+
+              <div class="field-group">
+                <button id="compare-gen-a" class="btn btn-secondary" type="button">
+                  Generate Structure
+                </button>
+              </div>
+
+              <div>
+                <span class="details-label">2D Structure Preview</span>
+                <div id="compare-preview-a" class="compare-preview-box" aria-live="polite">
+                  <span class="selected-mol-preview-empty">No molecule entered.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Swap A <-> B Control -->
+          <div class="compare-swap-col">
+            <button
+              id="compare-swap-btn"
+              class="btn btn-secondary compare-swap-btn"
+              type="button"
+              aria-label="Swap Molecule A and Molecule B"
+            >
+              Swap A &harr; B
+            </button>
+          </div>
+
+          <!-- Molecule B Panel -->
+          <section class="lab-panel" aria-labelledby="panel-mol-b-heading">
+            <div class="lab-panel-header">
+              <h2 id="panel-mol-b-heading" class="lab-panel-title">Molecule B</h2>
+              <span id="compare-status-b" class="viewer-status-pill">No molecule entered</span>
+            </div>
+
+            <div class="lab-panel-body">
+              <div class="field-group">
+                <span class="details-label">Molecule Name</span>
+                <p id="compare-name-b" class="details-value details-value--muted">None entered</p>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="compare-select-b" style="margin-bottom: 0.35rem;">
+                  Example Molecule
+                </label>
+                <select id="compare-select-b" class="lab-select">
+                  <option value="">Select an example molecule&hellip;</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="compare-smiles-b" style="margin-bottom: 0.35rem;">
+                  SMILES Input
+                </label>
+                <textarea
+                  id="compare-smiles-b"
+                  class="smiles-textarea"
+                  rows="3"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  placeholder="Enter SMILES for Molecule B&hellip;"
+                ></textarea>
+              </div>
+
+              <div class="field-group">
+                <button id="compare-gen-b" class="btn btn-secondary" type="button">
+                  Generate Structure
+                </button>
+              </div>
+
+              <div>
+                <span class="details-label">2D Structure Preview</span>
+                <div id="compare-preview-b" class="compare-preview-box" aria-live="polite">
+                  <span class="selected-mol-preview-empty">No molecule entered.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Centered Compare & Clear Actions -->
+        <div class="compare-actions-center">
+          <div class="compare-actions-buttons">
+            <button id="compare-run-btn" class="btn btn-primary" type="button">
+              Compare Molecules
+            </button>
+            <button id="compare-clear-btn" class="btn btn-secondary" type="button">
+              Clear Comparison
+            </button>
+          </div>
+
+          <div class="compare-validation-wrap">
+            <div id="compare-validation-box" class="validation-box" aria-live="polite">
+              <div class="validation-badges">
+                <span class="state-badge state-badge--pending">Ready to compare</span>
+              </div>
+              <p class="validation-message">
+                Enter or select both Molecule A and Molecule B, then click <strong>Compare Molecules</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison Results Section (shown after successful comparison) -->
+    <section
+      id="compare-results-section"
+      class="section section--surface"
+      aria-labelledby="compare-results-heading"
+      hidden
+    >
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Calculated Comparison</span>
+          <h2 id="compare-results-heading" class="section-title">Property Comparison</h2>
+          <p class="section-lead">
+            Calculated physicochemical descriptors for Molecule A and Molecule B using OpenChemLib.
+          </p>
+        </div>
+
+        <div class="dash-stack">
+          <!-- 4. Property Comparison Table -->
+          <section class="lab-panel" aria-labelledby="compare-table-heading">
+            <div class="lab-panel-header">
+              <h3 id="compare-table-heading" class="lab-panel-title">Property Comparison</h3>
+              <span class="lab-panel-tag">Calculated Descriptors</span>
+            </div>
+
+            <div class="lab-panel-body">
+              <div class="table-scroll-wrap">
+                <table class="results-table" aria-label="Property comparison table for Molecule A and Molecule B">
+                  <thead>
+                    <tr>
+                      <th>Property</th>
+                      <th id="compare-col-a">Molecule A</th>
+                      <th id="compare-col-b">Molecule B</th>
+                      <th>Difference (B &minus; A)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="compare-table-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Difference Visualization -->
+          <section class="lab-panel" aria-labelledby="compare-charts-heading">
+            <div class="lab-panel-header">
+              <h3 id="compare-charts-heading" class="lab-panel-title">Difference Visualization</h3>
+              <span class="lab-panel-tag">Unit-Separated Scales</span>
+            </div>
+
+            <div id="compare-charts-container" class="lab-panel-body"></div>
+          </section>
+
+          <!-- 6. Comparison Summary -->
+          <section class="lab-panel" aria-labelledby="compare-summary-heading">
+            <div class="lab-panel-header">
+              <h3 id="compare-summary-heading" class="lab-panel-title">Comparison Summary</h3>
+              <span class="lab-panel-tag">Calculated Differences</span>
+            </div>
+
+            <div id="compare-summary-container" class="lab-panel-body"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>

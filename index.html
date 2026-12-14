@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard &mdash; MolecularAI | AI-Based Molecular Property Prediction Using Computational Chemistry</title>
+  <meta
+    name="description"
+    content="Scientific dashboard for AI-Based Molecular Property Prediction Using Computational Chemistry."
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="js/molecule-library-data.js"></script>
+  <script defer src="js/molecule-renderer.js"></script>
+  <script defer src="js/molecule-3d.js"></script>
+  <script defer src="js/components.js"></script>
+  <script defer src="js/dashboard.js"></script>
+</head>
+<body>
+  <header id="site-header" data-active="home"></header>
+
+  <main class="dash-animate-page">
+    <!-- Dashboard Header & Quick Access -->
+    <section class="page-hero" aria-labelledby="dashboard-heading">
+      <div class="container">
+        <span class="section-label">Computational Chemistry Workspace</span>
+        <h1 id="dashboard-heading" class="page-title">
+          AI-Based Molecular Property Prediction
+        </h1>
+        <p class="page-lead">
+          Explore chemical compounds, inspect interactive 3D and 2D molecular structures, compute cheminformatics descriptors, and compare molecular properties.
+        </p>
+
+        <div class="btn-group" style="margin-top: 1.35rem;">
+          <a class="btn btn-primary" href="molecules.html">Explore Molecule Library</a>
+          <a class="btn btn-secondary" href="predict.html">Open Prediction Lab</a>
+          <a class="btn btn-secondary" href="compare.html">Compare Molecules</a>
+          <a class="btn btn-secondary" href="history.html">Prediction History</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Summary & Interactive 3D Molecule Viewer -->
+    <section class="section" aria-labelledby="kpi-overview-heading">
+      <div class="container">
+        <h2 id="kpi-overview-heading" class="section-title" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;">
+          Dashboard Metrics and Featured Visualization
+        </h2>
+
+        <!-- KPI Strip -->
+        <div class="kpi-grid kpi-grid--3">
+          <article class="kpi-card dash-card-enter dash-delay-1">
+            <span class="kpi-label">Predictions Logged</span>
+            <span id="kpi-total-predictions" class="kpi-value">3</span>
+            <span id="kpi-predictions-sub" class="kpi-sub">Illustrative sample runs</span>
+          </article>
+
+          <article class="kpi-card dash-card-enter dash-delay-2">
+            <span class="kpi-label">Mean Molecular Weight</span>
+            <span id="kpi-avg-mw" class="kpi-value">142.8 g/mol</span>
+            <span class="kpi-sub">Curated reference database average</span>
+          </article>
+
+          <article class="kpi-card dash-card-enter dash-delay-3">
+            <span class="kpi-label">Chemical Categories</span>
+            <span id="kpi-total-categories" class="kpi-value">6</span>
+            <span class="kpi-sub">Pharmaceutical, organic, bio, industrial &amp; natural</span>
+          </article>
+        </div>
+
+        <!-- Featured 3D Molecule Viewer + Recent Activity -->
+        <div class="dashboard-main-grid">
+          <!-- Interactive 3D / 2D Featured Molecule Viewer -->
+          <section class="lab-panel dash-card-enter dash-delay-2" aria-labelledby="featured-viewer-heading">
+            <div class="lab-panel-header">
+              <h2 id="featured-viewer-heading" class="lab-panel-title">Interactive 3D Molecule Viewer</h2>
+              <div class="mode-toggle-group" role="group" aria-label="Viewer dimension mode">
+                <button id="dash-mode-3d" class="mode-toggle-btn is-active" type="button">3D</button>
+                <button id="dash-mode-2d" class="mode-toggle-btn" type="button">2D Fallback</button>
+              </div>
+            </div>
+
+            <div class="lab-panel-body" style="padding-bottom: 0.75rem;">
+              <div id="dash-featured-tabs" class="featured-mol-list" aria-label="Featured molecules"></div>
+            </div>
+
+            <div class="viewer-toolbar" style="border-top: 1px solid var(--border-light);">
+              <div class="viewer-controls">
+                <button id="dash-3d-zoom-in" class="btn btn-secondary viewer-btn" type="button">Zoom In</button>
+                <button id="dash-3d-zoom-out" class="btn btn-secondary viewer-btn" type="button">Zoom Out</button>
+                <button id="dash-3d-reset" class="btn btn-secondary viewer-btn" type="button">Reset View</button>
+                <button id="dash-3d-labels" class="btn btn-secondary viewer-btn" type="button">Labels: On</button>
+                <button id="dash-3d-rotate" class="btn btn-secondary viewer-btn" type="button">Auto-Rotate: On</button>
+              </div>
+            </div>
+
+            <div class="viewer-canvas viewer-canvas--3d">
+              <canvas id="dash-3d-canvas" class="viewer-3d-canvas" aria-label="Interactive 3D molecular structure"></canvas>
+              <div id="dash-2d-container" class="viewer-canvas" style="width: 100%; border: none;" hidden></div>
+            </div>
+
+            <div class="viewer-caption-bar">
+              <span id="dash-viewer-caption">Caffeine &middot; Drag to rotate &middot; Scroll to zoom</span>
+              <a id="dash-featured-predict-link" href="predict.html?molecule=caffeine">Analyze in Prediction Lab &rarr;</a>
+            </div>
+          </section>
+
+          <!-- Recently Analyzed Molecules / Activity -->
+          <section class="lab-panel dash-card-enter dash-delay-3" aria-labelledby="recent-activity-heading">
+            <div class="lab-panel-header">
+              <h2 id="recent-activity-heading" class="lab-panel-title">Recently Analyzed Molecules</h2>
+              <span class="lab-panel-tag">Activity Log</span>
+            </div>
+
+            <div class="lab-panel-body">
+              <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0.85rem;">
+                Recent entries from Prediction Lab. When no user runs are logged yet, illustrative sample entries are shown below.
+              </p>
+
+              <ul id="dash-recent-activity" class="activity-list" aria-live="polite"></ul>
+
+              <div class="btn-group" style="margin-top: 1rem;">
+                <a class="btn btn-secondary" href="history.html">View Prediction History</a>
+                <a class="btn btn-secondary" href="molecules.html">Browse Molecule Library</a>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Scientific Charts -->
+        <div class="dashboard-charts-grid">
+          <section class="lab-panel dash-card-enter dash-delay-3" aria-labelledby="cat-chart-heading">
+            <div class="lab-panel-header">
+              <h2 id="cat-chart-heading" class="lab-panel-title">Molecule Category Distribution</h2>
+              <span class="lab-panel-tag">Category Overview</span>
+            </div>
+
+            <div class="lab-panel-body">
+              <div id="dash-category-chart" class="sci-chart-canvas"></div>
+              <div class="sci-chart-axis-note">
+                <span>X-Axis: Relative category share (%)</span>
+                <span>Source: Curated local reference database</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="lab-panel dash-card-enter dash-delay-4" aria-labelledby="mw-chart-heading">
+            <div class="lab-panel-header">
+              <h2 id="mw-chart-heading" class="lab-panel-title">Molecular Property Overview (Molar Mass)</h2>
+              <span class="lab-panel-tag">Reference Values</span>
+            </div>
+
+            <div class="lab-panel-body">
+              <div id="dash-mw-chart" class="sci-chart-canvas"></div>
+              <div class="sci-chart-axis-note">
+                <span>X-Axis: Molecular weight (g/mol)</span>
+                <span>Illustrative subset of library compounds</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Computational Chemistry Overview & Workflow -->
+    <section id="project-overview" class="section section--surface" aria-labelledby="overview-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Methodology &amp; Scope</span>
+          <h2 id="overview-heading" class="section-title">From Molecular Structure to Chemical Properties</h2>
+          <p class="section-lead">
+            MolecularAI connects chemical representations (SMILES), cheminformatics descriptors (OpenChemLib), and an interactive exploration interface for student computational chemistry study.
+          </p>
+        </div>
+
+        <div class="overview-grid">
+          <article class="overview-block">
+            <span class="overview-index">01</span>
+            <h3 class="overview-title">Molecular Structure</h3>
+            <p class="overview-text">
+              Representing covalent and ionic compounds via SMILES notation, 2D skeletal graphs, and 3D ball-and-stick geometries.
+            </p>
+          </article>
+
+          <article class="overview-block">
+            <span class="overview-index">02</span>
+            <h3 class="overview-title">Computational Descriptors</h3>
+            <p class="overview-text">
+              Computing physicochemical features including Molecular Weight, LogP, TPSA, and hydrogen-bond donor/acceptor counts.
+            </p>
+          </article>
+
+          <article class="overview-block">
+            <span class="overview-index">03</span>
+            <h3 class="overview-title">Transparent Analysis</h3>
+            <p class="overview-text">
+              Distinguishing live cheminformatics calculations and reference constants from unimplemented ML inference endpoints.
+            </p>
+          </article>
+        </div>
+
+        <div class="btn-group overview-actions">
+          <a class="btn btn-primary" href="project.html">Read Project Background</a>
+          <a class="btn btn-secondary" href="about.html">Documentation &amp; References</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>

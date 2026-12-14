@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Molecule Library &mdash; MolecularAI</title>
+  <meta
+    name="description"
+    content="Explore predefined chemical compounds with accurate SMILES representations, category filters, 2D/3D structure inspection, and calculated descriptors."
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="js/molecule-library-data.js"></script>
+  <script defer src="js/molecule-renderer.js"></script>
+  <script defer src="js/molecule-3d.js"></script>
+  <script defer src="js/components.js"></script>
+  <script defer src="js/molecule-library.js"></script>
+</head>
+<body>
+  <header id="site-header" data-active="molecules"></header>
+
+  <main class="dash-animate-page">
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-label">Curated SMILES Database</span>
+        <h1 class="page-title">Molecule Library</h1>
+        <p class="page-lead">
+          Browse predefined compounds by name, molecular formula, SMILES, or chemical category, inspect rendered structures and calculated descriptors, or load any molecule directly into the workflow.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="library-browser-heading">
+      <div class="container">
+        <h2 id="library-browser-heading" class="section-title" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;">
+          Search, Filter, Sort, and Explore Molecules
+        </h2>
+
+        <!-- Search, Sort, View Mode & Category Filters -->
+        <div class="lib-controls">
+          <div>
+            <label class="field-label" for="lib-search-input" style="margin-bottom: 0.4rem;">
+              Search molecules&hellip;
+            </label>
+            <div class="explorer-toolbar-row">
+              <div class="lib-search-row">
+                <input
+                  id="lib-search-input"
+                  class="lib-search-input"
+                  type="search"
+                  placeholder="Search by molecule name, formula (e.g. H2O, NaCl), or SMILES&hellip;"
+                  autocomplete="off"
+                />
+                <button id="lib-clear-search-btn" class="btn btn-secondary" type="button" disabled>
+                  Clear
+                </button>
+              </div>
+
+              <select id="lib-sort-select" class="lab-select" aria-label="Sort molecules" style="min-width: 195px;">
+                <option value="name-asc">Sort: Name (A&ndash;Z)</option>
+                <option value="name-desc">Sort: Name (Z&ndash;A)</option>
+                <option value="mw-asc">Sort: Weight (Low&ndash;High)</option>
+                <option value="mw-desc">Sort: Weight (High&ndash;Low)</option>
+                <option value="atoms-asc">Sort: Atoms (Low&ndash;High)</option>
+              </select>
+
+              <div class="mode-toggle-group" role="group" aria-label="Molecule explorer view layout">
+                <button id="lib-view-list-btn" class="mode-toggle-btn is-active" type="button" aria-pressed="true">List</button>
+                <button id="lib-view-grid-btn" class="mode-toggle-btn" type="button" aria-pressed="false">Grid</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lib-filter-bar">
+            <div id="lib-category-filters" class="lib-filter-group" role="group" aria-label="Filter molecules by category"></div>
+            <span id="lib-result-count" class="lib-result-count"></span>
+          </div>
+        </div>
+
+        <!-- Molecule Explorer List/Grid (Left) & Molecule Details Panel (Right) -->
+        <div class="lib-workspace">
+          <div id="lib-molecule-list" class="lib-list" aria-live="polite"></div>
+
+          <aside id="lib-detail-panel" class="lab-panel lib-detail-sticky" aria-labelledby="lib-detail-heading">
+            <div class="lab-panel-header">
+              <h2 id="lib-detail-heading" class="lab-panel-title">Molecule Details</h2>
+              <div class="mode-toggle-group" role="group" aria-label="Detail structure mode">
+                <button id="lib-mode-2d" class="mode-toggle-btn is-active" type="button">2D</button>
+                <button id="lib-mode-3d" class="mode-toggle-btn" type="button">3D</button>
+              </div>
+            </div>
+
+            <div class="lab-panel-body">
+              <div id="lib-detail-empty" class="results-empty" hidden>
+                Select a molecule to inspect its 2D/3D structure and properties.
+              </div>
+
+              <div id="lib-detail-content">
+                <!-- Interactive 2D / 3D Structure Viewer -->
+                <div style="margin-bottom: 1rem; border: 1px solid var(--border-light); border-radius: var(--radius-sm); overflow: hidden;">
+                  <div class="viewer-toolbar" style="padding: 0.55rem 0.75rem;">
+                    <div class="viewer-controls">
+                      <button id="lib-3d-zoom-in" class="btn btn-secondary viewer-btn" type="button">+</button>
+                      <button id="lib-3d-zoom-out" class="btn btn-secondary viewer-btn" type="button">&minus;</button>
+                      <button id="lib-3d-reset" class="btn btn-secondary viewer-btn" type="button">Reset</button>
+                      <button id="lib-3d-labels" class="btn btn-secondary viewer-btn" type="button">Labels: On</button>
+                    </div>
+                  </div>
+                  <div class="viewer-canvas" id="lib-detail-viewer-stage" style="min-height: 230px; max-height: 260px; padding: 0;">
+                    <canvas id="lib-detail-3d-canvas" class="viewer-3d-canvas" style="height: 230px;" aria-label="Interactive 3D molecular structure" hidden></canvas>
+                    <div id="lib-detail-structure" class="compare-preview-box" style="width: 100%; min-height: 230px; border: none;"></div>
+                  </div>
+                </div>
+
+                <dl class="details-list">
+                  <div class="details-row">
+                    <dt class="details-label">Molecule Name</dt>
+                    <dd id="lib-detail-name" class="details-value">&mdash;</dd>
+                  </div>
+
+                  <div class="details-row" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem;">
+                    <div>
+                      <dt class="details-label">Formula</dt>
+                      <dd id="lib-detail-formula" class="details-value" style="font-family: var(--font-mono);">&mdash;</dd>
+                    </div>
+                    <div>
+                      <dt class="details-label">Mol. Weight</dt>
+                      <dd id="lib-detail-mw" class="details-value" style="font-family: var(--font-mono);">&mdash;</dd>
+                    </div>
+                    <div>
+                      <dt class="details-label">Atoms / Bonds / Rings</dt>
+                      <dd id="lib-detail-atoms" class="details-value" style="font-family: var(--font-mono);">&mdash;</dd>
+                    </div>
+                  </div>
+
+                  <div class="details-row" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;">
+                    <div>
+                      <dt class="details-label">Chemical Category</dt>
+                      <dd id="lib-detail-category" class="details-value">&mdash;</dd>
+                    </div>
+                    <div>
+                      <dt class="details-label">Parsing Status</dt>
+                      <dd style="margin: 0;"><span id="lib-detail-parse-status" class="viewer-status-pill">Pending check</span></dd>
+                    </div>
+                  </div>
+
+                  <div class="details-row">
+                    <dt class="details-label">Description</dt>
+                    <dd id="lib-detail-description" class="details-value" style="font-weight: 400; color: var(--text-secondary);">&mdash;</dd>
+                  </div>
+
+                  <div class="details-row">
+                    <dt class="details-label">SMILES Representation</dt>
+                    <dd style="margin: 0;">
+                      <div class="lib-smiles-row">
+                        <span id="lib-detail-smiles" class="details-value details-value--mono">&mdash;</span>
+                        <button id="lib-copy-smiles-btn" class="btn btn-secondary lib-copy-btn" type="button">
+                          Copy SMILES
+                        </button>
+                      </div>
+                    </dd>
+                  </div>
+                </dl>
+
+                <div style="margin-top: 1rem;">
+                  <span class="details-label">Calculated &amp; Reference Properties</span>
+                  <div id="lib-detail-props" class="property-list"></div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="lib-detail-actions">
+                  <button id="lib-use-predict-btn" class="btn btn-primary" type="button">
+                    Use in Prediction Lab
+                  </button>
+                  <button id="lib-compare-btn" class="btn btn-secondary" type="button">
+                    Compare Molecule
+                  </button>
+                </div>
+
+                <div id="lib-compare-slot-prompt" class="lib-slot-prompt" hidden>
+                  <p id="lib-compare-slot-text"></p>
+                  <div class="lib-slot-prompt-actions">
+                    <button id="lib-replace-a-btn" class="btn btn-secondary viewer-btn" type="button">
+                      Replace Molecule A
+                    </button>
+                    <button id="lib-replace-b-btn" class="btn btn-secondary viewer-btn" type="button">
+                      Replace Molecule B
+                    </button>
+                    <button id="lib-cancel-replace-btn" class="btn btn-secondary viewer-btn" type="button">
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>

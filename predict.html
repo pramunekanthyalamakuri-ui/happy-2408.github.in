@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Molecular Input &amp; Structure Viewer &mdash; MolecularAI</title>
+  <meta
+    name="description"
+    content="Enter a molecular structure in SMILES format and visualize its 2D chemical structure."
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="js/components.js"></script>
+  <script defer src="js/molecule-renderer.js"></script>
+  <script defer src="js/molecule-library-data.js"></script>
+  <script defer src="js/molecule-3d.js"></script>
+  <script defer src="js/molecule-input.js"></script>
+  <script defer src="js/property-prediction.js"></script>
+  <script defer src="js/results-dashboard.js"></script>
+</head>
+<body>
+  <header id="site-header" data-active="predict"></header>
+
+  <main class="dash-animate-page">
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-label">Prediction Lab</span>
+        <h1 class="page-title">Molecular Prediction Lab</h1>
+        <p class="page-lead">
+          Select from <span id="pred-hero-count">61</span> molecules or enter a custom SMILES string, inspect 3D/2D structures, and run descriptor &amp; reference property analysis.
+        </p>
+      </div>
+    </section>
+
+    <!-- Phase 3: SMILES Input & Molecule Details -->
+    <section id="molecular-input-section" class="section" aria-labelledby="input-workspace-heading">
+      <div class="container">
+        <h2 id="input-workspace-heading" class="section-title" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;">
+          SMILES Input and Molecule Details
+        </h2>
+
+        <div class="input-workspace-grid">
+          <!-- Left: Main Input Area -->
+          <section class="lab-panel" aria-label="SMILES molecular input panel">
+            <div class="lab-panel-header">
+              <h2 class="lab-panel-title">Structure Entry</h2>
+              <span id="pred-panel-count" class="lab-panel-tag">61 Reference Compounds + Custom SMILES</span>
+            </div>
+
+            <div class="lab-panel-body">
+              <!-- Search + Category Filter + Molecule Selector -->
+              <div class="field-group">
+                <div class="field-header">
+                  <label class="field-label" for="example-search-input">Search &amp; Select Molecule</label>
+                  <span id="pred-filter-hint" class="field-hint">Filter 61 reference compounds</span>
+                </div>
+
+                <div class="example-filter-row" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 0.72fr); gap: 0.55rem; margin-bottom: 0.55rem;">
+                  <input
+                    id="example-search-input"
+                    class="lib-search-input"
+                    type="search"
+                    placeholder="Search by molecule name, formula (e.g. H2O), or SMILES&hellip;"
+                  />
+                  <select id="example-category-filter" class="lab-select" aria-label="Filter molecules by category">
+                    <option value="All Molecules">All Categories</option>
+                  </select>
+                </div>
+
+                <div class="example-row">
+                  <select id="example-select" class="lab-select" aria-label="Select molecule">
+                    <option value="">Select a molecule from database&hellip;</option>
+                  </select>
+                  <button id="load-example-btn" class="btn btn-secondary" type="button">
+                    Load Example
+                  </button>
+                </div>
+
+                <div id="example-preview-strip" class="example-preview-strip" data-has-selection="false">
+                  <span>Selected example: <strong id="example-preview-name">No example selected</strong></span>
+                  <span>Formula: <span id="example-preview-formula" class="example-preview-formula">&mdash;</span></span>
+                </div>
+              </div>
+
+              <!-- Multiline SMILES Text Input -->
+              <div class="field-group">
+                <div class="field-header">
+                  <label class="field-label" for="smiles-input">
+                    SMILES (Simplified Molecular Input Line Entry System)
+                  </label>
+                </div>
+
+                <textarea
+                  id="smiles-input"
+                  class="smiles-textarea"
+                  rows="4"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  placeholder="Enter a SMILES string here&hellip;"
+                ></textarea>
+
+                <div class="textarea-meta">
+                  <span id="smiles-char-count" class="char-count">0 / 500 characters</span>
+                  <span>Supports typing or pasting long SMILES strings</span>
+                </div>
+              </div>
+
+              <!-- Input Actions -->
+              <div class="input-actions-bar">
+                <div class="input-actions-left">
+                  <button id="generate-structure-btn" class="btn btn-primary" type="button">
+                    Generate Structure
+                  </button>
+                  <button id="check-input-btn" class="btn btn-secondary" type="button">
+                    Check Input
+                  </button>
+                  <button id="clear-input-btn" class="btn btn-secondary" type="button">
+                    Clear Input
+                  </button>
+                </div>
+              </div>
+
+              <!-- Validation Feedback Area -->
+              <div id="validation-feedback" class="validation-box" aria-live="polite">
+                <div class="validation-badges">
+                  <span class="state-badge state-badge--pending">Ready for input check</span>
+                </div>
+                <p class="validation-message">
+                  Enter a SMILES string or select an example molecule, then click <strong>Check Input</strong> or <strong>Generate Structure</strong>.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right: Molecule Details Panel -->
+          <aside class="lab-panel" aria-labelledby="molecule-details-heading">
+            <div class="lab-panel-header">
+              <h2 id="molecule-details-heading" class="lab-panel-title">Molecule Details</h2>
+              <span class="lab-panel-tag">Input Summary</span>
+            </div>
+
+            <div class="lab-panel-body">
+              <dl class="details-list">
+                <div class="details-row">
+                  <dt class="details-label">Molecule Name</dt>
+                  <dd id="detail-name" class="details-value details-value--muted">None entered</dd>
+                </div>
+
+                <div class="details-row" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;">
+                  <div>
+                    <dt class="details-label">Molecular Formula</dt>
+                    <dd id="detail-formula" class="details-value details-value--muted">&mdash;</dd>
+                  </div>
+                  <div>
+                    <dt class="details-label">Parsing Status</dt>
+                    <dd style="margin: 0;">
+                      <span id="detail-status" class="details-status-pill">Empty input</span>
+                    </dd>
+                  </div>
+                </div>
+
+                <div class="details-row">
+                  <dt class="details-label">SMILES Representation</dt>
+                  <dd style="margin: 0;">
+                    <div class="lib-smiles-row">
+                      <span id="detail-smiles" class="details-value details-value--mono details-value--muted">&mdash;</span>
+                      <button id="detail-copy-smiles-btn" class="btn btn-secondary lib-copy-btn" type="button" disabled>
+                        Copy SMILES
+                      </button>
+                    </div>
+                  </dd>
+                </div>
+              </dl>
+
+              <div style="margin-top: 1rem;">
+                <span class="details-label">Calculated Descriptors (OpenChemLib)</span>
+                <div id="detail-descriptors-summary" class="property-list" style="margin-top: 0.35rem;">
+                  <div class="property-row">
+                    <div><span class="property-label">Status</span><span class="property-meta">No SMILES parsed yet</span></div>
+                    <div class="property-value">Not available</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 4: Interactive 3D & 2D Molecular Structure Viewer -->
+    <section id="structure-viewer" class="section section--surface" aria-labelledby="viewer-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">3D &amp; 2D Visualization</span>
+          <h2 id="viewer-heading" class="section-title">Molecular Structure Viewer</h2>
+          <p class="section-lead">
+            Rotate and zoom 3D ball-and-stick structures or switch to 2D OpenChemLib skeletal rendering.
+          </p>
+        </div>
+
+        <div class="viewer-workspace">
+          <!-- Main 3D / 2D Canvas & Controls -->
+          <div class="lab-panel">
+            <div class="viewer-toolbar" role="toolbar" aria-label="Molecular structure viewer controls">
+              <div class="viewer-controls">
+                <div class="mode-toggle-group" role="group" aria-label="Structure view mode">
+                  <button id="viewer-mode-2d" class="mode-toggle-btn is-active" type="button">2D Structure</button>
+                  <button id="viewer-mode-3d" class="mode-toggle-btn" type="button">3D View</button>
+                </div>
+                <button id="viewer-zoom-in" class="btn btn-secondary viewer-btn" type="button" disabled>
+                  Zoom In
+                </button>
+                <button id="viewer-zoom-out" class="btn btn-secondary viewer-btn" type="button" disabled>
+                  Zoom Out
+                </button>
+                <span id="viewer-zoom-readout" class="viewer-zoom-readout" aria-label="Current zoom level">100%</span>
+                <button id="viewer-fit-view" class="btn btn-secondary viewer-btn" type="button" disabled>
+                  Fit Structure
+                </button>
+                <button id="viewer-reset-view" class="btn btn-secondary viewer-btn" type="button" disabled>
+                  Reset View
+                </button>
+                <button id="viewer-3d-labels" class="btn btn-secondary viewer-btn" type="button" disabled>
+                  Labels: On
+                </button>
+              </div>
+              <button id="viewer-download-svg" class="btn btn-secondary viewer-btn" type="button" disabled>
+                Download SVG
+              </button>
+            </div>
+
+            <div id="viewer-3d-wrap" class="viewer-canvas viewer-canvas--3d" hidden>
+              <canvas id="viewer-3d-canvas" class="viewer-3d-canvas" aria-label="Interactive 3D molecular structure"></canvas>
+            </div>
+
+            <div id="viewer-canvas" class="viewer-canvas" aria-live="polite">
+              <div class="viewer-state">
+                <span class="viewer-state-badge">No molecule entered</span>
+                <h3 class="viewer-state-title">No molecule entered</h3>
+                <p class="viewer-state-text">
+                  Select a compound or enter a SMILES string above to visualize its 3D or 2D structure.
+                </p>
+              </div>
+            </div>
+
+            <div class="viewer-caption-bar">
+              <span id="viewer-caption-mode">2D / 3D Molecular Visualization</span>
+              <span>3D Ball-and-Stick + OpenChemLib 2D</span>
+            </div>
+          </div>
+
+          <!-- Structure Information Area -->
+          <aside class="lab-panel" aria-labelledby="structure-info-heading">
+            <div class="lab-panel-header">
+              <h3 id="structure-info-heading" class="lab-panel-title">Structure Information</h3>
+              <span class="lab-panel-tag">Parsed Output</span>
+            </div>
+
+            <div class="lab-panel-body">
+              <dl class="details-list">
+                <div class="details-row">
+                  <dt class="details-label">Molecule Name</dt>
+                  <dd id="viewer-info-name" class="details-value details-value--muted">&mdash;</dd>
+                </div>
+
+                <div class="details-row">
+                  <dt class="details-label">Submitted SMILES</dt>
+                  <dd id="viewer-info-smiles" class="details-value details-value--mono details-value--muted">&mdash;</dd>
+                </div>
+
+                <div class="details-row">
+                  <dt class="details-label">Number of Atoms</dt>
+                  <dd id="viewer-info-atoms" class="details-value details-value--muted">&mdash;</dd>
+                </div>
+
+                <div class="details-row">
+                  <dt class="details-label">Number of Bonds</dt>
+                  <dd id="viewer-info-bonds" class="details-value details-value--muted">&mdash;</dd>
+                </div>
+
+                <div class="details-row">
+                  <dt class="details-label">Number of Rings</dt>
+                  <dd id="viewer-info-rings" class="details-value details-value--muted">&mdash;</dd>
+                </div>
+
+                <div class="details-row">
+                  <dt class="details-label">Structure Generation Status</dt>
+                  <dd style="margin: 0;">
+                    <span id="viewer-info-status" class="viewer-status-pill">Empty input</span>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 5: Property Prediction Interface -->
+    <section id="property-prediction" class="section" aria-labelledby="prediction-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Property Estimation Workspace</span>
+          <h2 id="prediction-heading" class="section-title">Property Prediction</h2>
+          <p class="section-lead">
+            Explore estimated molecular properties using computational methods and machine learning.
+          </p>
+        </div>
+
+        <div class="prediction-workspace">
+          <!-- Left Column: Selected Molecule & About the Prediction Model -->
+          <div class="prediction-left-col">
+            <!-- Selected Molecule Panel -->
+            <section class="lab-panel" aria-labelledby="selected-mol-heading">
+              <div class="lab-panel-header">
+                <h3 id="selected-mol-heading" class="lab-panel-title">Selected Molecule</h3>
+                <span class="lab-panel-tag">Input Link</span>
+              </div>
+
+              <div class="lab-panel-body">
+                <div id="pred-empty-notice" class="selected-mol-empty">
+                  No molecule selected. Enter a SMILES structure in the Molecular Input section to continue.
+                </div>
+
+                <div id="pred-selected-content" hidden>
+                  <dl class="details-list">
+                    <div class="details-row">
+                      <dt class="details-label">Molecule Name</dt>
+                      <dd id="pred-mol-name" class="details-value">&mdash;</dd>
+                    </div>
+
+                    <div class="details-row">
+                      <dt class="details-label">SMILES String</dt>
+                      <dd id="pred-mol-smiles" class="details-value details-value--mono">&mdash;</dd>
+                    </div>
+
+                    <div class="details-row">
+                      <dt class="details-label">2D Structure Preview</dt>
+                      <dd style="margin: 0;">
+                        <div id="pred-mol-preview" class="selected-mol-preview">
+                          <span class="selected-mol-preview-empty">2D preview not generated yet.</span>
+                        </div>
+                      </dd>
+                    </div>
+
+                    <div class="details-row">
+                      <dt class="details-label">Input Status</dt>
+                      <dd style="margin: 0;">
+                        <span id="pred-mol-status" class="viewer-status-pill">Awaiting molecular analysis</span>
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div class="btn-group" style="margin-top: 1.1rem;">
+                  <button id="pred-change-molecule-btn" class="btn btn-secondary" type="button">
+                    Change Molecule
+                  </button>
+                  <button id="pred-compare-mol-btn" class="btn btn-secondary" type="button" disabled>
+                    Compare Molecule
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- About the Prediction Model Panel -->
+            <aside class="lab-panel" aria-labelledby="model-info-heading">
+              <div class="lab-panel-header">
+                <h3 id="model-info-heading" class="lab-panel-title">About the Prediction Model</h3>
+                <span class="lab-panel-tag">Analysis Scope</span>
+              </div>
+
+              <div class="lab-panel-body">
+                <dl class="details-list">
+                  <div class="details-row">
+                    <dt class="details-label">Calculation Method</dt>
+                    <dd class="details-value">OpenChemLib Descriptors + Reference Constants</dd>
+                  </div>
+
+                  <div class="details-row">
+                    <dt class="details-label">Input Representation</dt>
+                    <dd class="details-value">SMILES</dd>
+                  </div>
+
+                  <div class="details-row">
+                    <dt class="details-label">External AI/ML Model</dt>
+                    <dd class="details-value details-value--muted">Not connected (no ML server active)</dd>
+                  </div>
+
+                  <div class="details-row">
+                    <dt class="details-label">Reference Data</dt>
+                    <dd id="pred-ref-dataset-text" class="details-value">61-molecule curated dataset</dd>
+                  </div>
+
+                  <div class="details-row">
+                    <dt class="details-label">Status</dt>
+                    <dd style="margin: 0;">
+                      <span class="viewer-status-pill viewer-status-pill--success">Cheminformatics Active &middot; ML Not Connected</span>
+                    </dd>
+                  </div>
+                </dl>
+
+                <p class="model-note">
+                  Descriptor values (MW, LogP, TPSA, HBD, HBA, Rotatable Bonds) are computed with OpenChemLib where supported; boiling and melting points are reference literature values for known molecules. No external AI/ML prediction server is running.
+                </p>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Right Column: Property Selection & Prediction Settings -->
+          <div class="prediction-right-col">
+            <!-- Select Properties to Predict -->
+            <section class="lab-panel" aria-labelledby="property-selection-heading">
+              <div class="lab-panel-header">
+                <h3 id="property-selection-heading" class="lab-panel-title">Select Properties to Predict</h3>
+                <span class="lab-panel-tag">8 Properties</span>
+              </div>
+
+              <div class="lab-panel-body">
+                <!-- Physical Properties -->
+                <div class="property-group">
+                  <div class="property-group-header">
+                    <h4 class="property-group-title">Physical &amp; Phase Properties</h4>
+                  </div>
+
+                  <div class="property-options-list">
+                    <label class="property-option">
+                      <input class="property-checkbox" type="checkbox" data-prop-id="molecular-weight" />
+                      <span class="property-option-content">
+                        <span class="property-option-top">
+                          <span class="property-option-name">Molecular Weight</span>
+                          <span class="property-option-status">OpenChemLib &middot; g/mol</span>
+                        </span>
+                        <span class="property-option-desc">
+                          Total molecular mass calculated from atomic composition (g/mol).
+                        </span>
+                      </span>
+                    </label>
+
+                    <label class="property-option">
+                      <input class="property-checkbox" type="checkbox" data-prop-id="boiling-point" />
+                      <span class="property-option-content">
+                        <span class="property-option-top">
+                          <span class="property-option-name">Boiling Point</span>
+                          <span class="property-option-status">Reference Data &middot; &deg;C</span>
+                        </span>
+                        <span class="property-option-desc">
+                          Atmospheric boiling temperature (available for known reference molecules).
+                        </span>
+                      </span>
+                    </label>
+
+                    <label class="property-option">
+                      <input class="property-checkbox" type="checkbox" data-prop-id="melting-point" />
+                      <span class="property-option-content">
+                        <span class="property-option-top">
+                          <span class="property-option-name">Melting Point</span>
+                          <span class="property-option-status">Reference Data &middot; &deg;C</span>
+                        </span>
+                        <span class="property-option-desc">
+                          Standard melting temperature (available for known reference molecules).
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Chemical Properties -->
+                <div class="property-group">
+                  <div class="property-group-header">
+                    <h4 class="property-group-title">Chemical &amp; Structural Descriptors</h4>
+                  </div>
+
+                  <div class="property-options-list">
+                    <label class="property-option">
+                      <input class="property-checkbox" type="checkbox" data-prop-id="logp" />
+                      <span class="property-option-content">
+                        <span class="property-option-top">
+                          <span class="property-option-name">LogP</span>
+                          <span class="property-option-status">OpenChemLib &middot; Dimensionless</span>
+                        </span>
+                        <span class="property-option-desc">
+                          Octanol&ndash;water partition coefficient reflecting hydrophobic vs. hydrophilic balance.
+                        </span>
+                      </span>
+                    </label>
+
+                    <label class="property-option">
+                      <input class="property-checkbox" type="checkbox" data-prop-id="tpsa" />
+                      <span class="property-option-content">
+                        <span class="property-option-top">
+                          <span class="property-option-name">Polar Surface Area (TPSA)</span>
+                          <span class="property-option-status">OpenChemLib &middot; &Aring;&sup2;</span>
+                        </span>
+                        <span class="property-option-desc">
+                          Sum of surface area over polar atoms, used to assess polarity and permeability.
+                        </span>
+                      </span>
+                    </label>
+
+                    <label class="property-option">
+                      <input class="property-checkbox" type="checkbox" data-prop-id="hbd" />
+                      <span class="property-option-content">
+                        <span class="property-option-top">
+                          <span class="property-option-name">Hydrogen Bond Donors</span>
+                          <span class="property-option-status">OpenChemLib &middot; Count</span>
+                        </span>
+                        <span class="property-option-desc">
+                          Number of hydrogen atoms bonded to electronegative atoms such as oxygen or nitrogen.
+                        </span>
+                      </span>
+                    </label>
+
+                    <label class="property-option">
+                      <input class="property-checkbox" type="checkbox" data-prop-id="hba" />
+                      <span class="property-option-content">
+                        <span class="property-option-top">
+                          <span class="property-option-name">Hydrogen Bond Acceptors</span>
+                          <span class="property-option-status">OpenChemLib &middot; Count</span>
+                        </span>
+                        <span class="property-option-desc">
+                          Number of electronegative atoms with lone pairs available for hydrogen bonding.
+                        </span>
+                      </span>
+                    </label>
+
+                    <label class="property-option">
+                      <input class="property-checkbox" type="checkbox" data-prop-id="rotatable-bonds" />
+                      <span class="property-option-content">
+                        <span class="property-option-top">
+                          <span class="property-option-name">Rotatable Bonds</span>
+                          <span class="property-option-status">OpenChemLib &middot; Count</span>
+                        </span>
+                        <span class="property-option-desc">
+                          Number of single non-ring bonds allowing free rotation, indicating conformational flexibility.
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="property-selection-toolbar">
+                  <span id="pred-selected-count">2 properties selected</span>
+                  <div style="display: flex; gap: 0.75rem;">
+                    <button id="pred-select-all-btn" class="text-action-btn" type="button">Select All Available</button>
+                    <button id="pred-clear-selection-btn" class="text-action-btn" type="button">Clear Selection</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Prediction Settings & Workflow Progress -->
+            <section class="lab-panel" aria-labelledby="prediction-settings-heading">
+              <div class="lab-panel-header">
+                <h3 id="prediction-settings-heading" class="lab-panel-title">Prediction Settings</h3>
+                <span class="lab-panel-tag">Configuration</span>
+              </div>
+
+              <div class="lab-panel-body">
+                <div class="demo-mode-banner">
+                  Descriptor Analysis (OpenChemLib) + Reference Data &mdash; External ML Engine Not Connected
+                </div>
+
+                <div class="settings-grid">
+                  <div class="setting-item">
+                    <label class="details-label" for="prediction-approach-select">Analysis Approach</label>
+                    <select id="prediction-approach-select" class="lab-select">
+                      <option value="descriptor" selected>Descriptor-based analysis (OpenChemLib + Reference)</option>
+                      <option value="ml" disabled>External Machine Learning Server (not connected)</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-item">
+                    <span class="details-label">Active Mode</span>
+                    <p class="details-value">Client-Side Cheminformatics + Reference Lookup</p>
+                  </div>
+
+                  <div class="setting-item">
+                    <span class="details-label">External ML Server</span>
+                    <p class="details-value details-value--muted">Not connected</p>
+                  </div>
+
+                  <div class="setting-item">
+                    <span class="details-label">Reference Library</span>
+                    <p id="pred-ref-lib-count" class="details-value">61 Molecules Loaded</p>
+                  </div>
+                </div>
+
+                <div class="run-prediction-row">
+                  <button id="run-prediction-btn" class="btn btn-primary" type="button">
+                    Run Prediction
+                  </button>
+                  <span style="font-size: 0.84rem; color: var(--text-muted);">
+                    Computes OpenChemLib descriptors, checks reference constants, and saves to Prediction History.
+                  </span>
+                </div>
+
+                <div id="pred-validation-feedback" class="validation-box" aria-live="polite">
+                  <div class="validation-badges">
+                    <span class="state-badge state-badge--pending">Demo Interface</span>
+                  </div>
+                  <p class="validation-message">
+                    Select properties and click <strong>Run Prediction</strong> to test the demo workflow. No live AI model is connected.
+                  </p>
+                </div>
+
+                <!-- Prediction Progress Interface -->
+                <div style="margin-top: 1.25rem;">
+                  <span class="details-label" style="margin-bottom: 0.45rem;">Workflow Progress</span>
+                  <ol id="pred-progress-list" class="progress-list" aria-live="polite"></ol>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Prediction Results Placeholder Area -->
+        <section class="lab-panel results-section" aria-labelledby="prediction-results-heading">
+          <div class="lab-panel-header">
+            <h3 id="prediction-results-heading" class="lab-panel-title">Prediction Results</h3>
+            <span class="lab-panel-tag">Output Area</span>
+          </div>
+
+          <div id="pred-results-container" class="lab-panel-body" aria-live="polite">
+            <div class="results-empty">
+              Results will appear here after the prediction engine is connected.
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Phase 6: Molecular Analysis Results Dashboard -->
+    <section id="molecular-analysis-results" class="section section--surface" aria-labelledby="analysis-dashboard-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Analysis Dashboard</span>
+          <h2 id="analysis-dashboard-heading" class="section-title">Molecular Analysis Results</h2>
+          <p class="section-lead">
+            Review molecular properties and explore the chemical characteristics of the selected molecule.
+          </p>
+        </div>
+
+        <div class="dash-stack">
+          <!-- 2. Compact Molecule Summary -->
+          <section class="lab-panel" aria-labelledby="dash-summary-heading">
+            <div class="lab-panel-header">
+              <h3 id="dash-summary-heading" class="lab-panel-title">Molecule Summary</h3>
+              <span id="dash-status-badge" class="dash-status-badge">Not Available</span>
+            </div>
+
+            <div class="lab-panel-body">
+              <div class="dash-summary-grid">
+                <div class="dash-summary-meta">
+                  <div>
+                    <span class="details-label">Molecule Name</span>
+                    <p id="dash-mol-name" class="details-value details-value--muted">None selected</p>
+                  </div>
+
+                  <div>
+                    <span class="details-label">Analysis Status</span>
+                    <div class="dash-status-row">
+                      <span id="dash-status-detail" class="dash-status-detail">No molecule entered</span>
+                    </div>
+                  </div>
+
+                  <div class="dash-summary-item--wide">
+                    <span class="details-label">SMILES Representation</span>
+                    <p id="dash-mol-smiles" class="details-value details-value--mono details-value--muted">&mdash;</p>
+                  </div>
+
+                  <div class="dash-summary-item--wide">
+                    <span class="details-label">Calculation / Prediction Mode</span>
+                    <p id="dash-mode" class="details-value">Demo Interface &mdash; Prediction Engine Not Connected</p>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="details-label">Molecular Structure Preview</span>
+                  <div id="dash-mol-preview" class="selected-mol-preview">
+                    <span class="selected-mol-preview-empty">No molecule selected.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Property Results Table + 8. Export Results -->
+          <section class="lab-panel" aria-labelledby="dash-property-summary-heading">
+            <div class="lab-panel-header">
+              <h3 id="dash-property-summary-heading" class="lab-panel-title">Property Summary</h3>
+              <span class="lab-panel-tag">Selected Properties</span>
+            </div>
+
+            <div class="lab-panel-body">
+              <div class="table-scroll-wrap">
+                <table class="results-table" aria-label="Molecular property summary table">
+                  <thead>
+                    <tr>
+                      <th>Property</th>
+                      <th>Value</th>
+                      <th>Unit</th>
+                      <th>Method</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-property-tbody">
+                    <tr>
+                      <td colspan="4" class="results-value-placeholder">
+                        No molecule selected. Enter a SMILES string and select properties above.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="dash-export-bar">
+                <p id="dash-export-hint" class="dash-export-hint">
+                  Export is disabled until a molecule is entered and Run Prediction is completed.
+                </p>
+                <button id="dash-export-btn" class="btn btn-secondary" type="button" disabled>
+                  Export Results
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Property Visualization -->
+          <section class="lab-panel" aria-labelledby="dash-visualization-heading">
+            <div class="lab-panel-header">
+              <h3 id="dash-visualization-heading" class="lab-panel-title">Property Visualization</h3>
+              <span class="lab-panel-tag">Data Charts</span>
+            </div>
+
+            <div id="dash-chart-container" class="lab-panel-body" aria-live="polite">
+              <div class="results-empty">
+                Charts will appear when calculated or predicted property values are available.
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Understanding the Properties -->
+          <section class="lab-panel" aria-labelledby="dash-explanations-heading">
+            <div class="lab-panel-header">
+              <h3 id="dash-explanations-heading" class="lab-panel-title">Understanding the Properties</h3>
+              <span class="lab-panel-tag">Reference Definitions</span>
+            </div>
+
+            <div class="explanations-grid">
+              <article class="explanation-item">
+                <h4 class="explanation-title">Molecular Weight</h4>
+                <p class="explanation-text">
+                  The total mass contributed by the atoms in a molecule, commonly expressed in grams per mole.
+                </p>
+              </article>
+
+              <article class="explanation-item">
+                <h4 class="explanation-title">LogP</h4>
+                <p class="explanation-text">
+                  A measure related to a molecule's partitioning between lipid-like and water-like phases. It is commonly used to describe lipophilicity.
+                </p>
+              </article>
+
+              <article class="explanation-item">
+                <h4 class="explanation-title">TPSA</h4>
+                <p class="explanation-text">
+                  Topological polar surface area is a descriptor related to the polar regions of a molecule.
+                </p>
+              </article>
+
+              <article class="explanation-item">
+                <h4 class="explanation-title">Hydrogen Bond Donors</h4>
+                <p class="explanation-text">
+                  Groups in a molecule capable of donating a hydrogen bond under the relevant chemical definition.
+                </p>
+              </article>
+
+              <article class="explanation-item">
+                <h4 class="explanation-title">Hydrogen Bond Acceptors</h4>
+                <p class="explanation-text">
+                  Atoms or groups capable of accepting a hydrogen bond under the relevant chemical definition.
+                </p>
+              </article>
+
+              <article class="explanation-item">
+                <h4 class="explanation-title">Rotatable Bonds</h4>
+                <p class="explanation-text">
+                  Non-ring single bonds bounded to non-terminal heavy atoms, used to quantify conformational flexibility and oral bioavailability trends.
+                </p>
+              </article>
+
+              <article class="explanation-item">
+                <h4 class="explanation-title">Solubility</h4>
+                <p class="explanation-text">
+                  The amount of a substance that can dissolve in a given solvent under specified conditions.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <!-- 6. Analysis Notes & 7. Model Reliability -->
+          <div class="dash-bottom-grid">
+            <section class="lab-panel" aria-labelledby="dash-notes-heading">
+              <div class="lab-panel-header">
+                <h3 id="dash-notes-heading" class="lab-panel-title">Analysis Notes</h3>
+                <span class="lab-panel-tag">Interpretation</span>
+              </div>
+
+              <div id="dash-notes-container" class="lab-panel-body">
+                <p class="dash-empty-note">
+                  Interpretation is unavailable until molecular calculations or a prediction model are connected.
+                </p>
+              </div>
+            </section>
+
+            <aside class="lab-panel" aria-labelledby="dash-reliability-heading">
+              <div class="lab-panel-header">
+                <h3 id="dash-reliability-heading" class="lab-panel-title">Model Reliability</h3>
+                <span class="lab-panel-tag">Limitations</span>
+              </div>
+
+              <div class="lab-panel-body">
+                <dl class="details-list">
+                  <div class="details-row">
+                    <dt class="details-label">Prediction Method</dt>
+                    <dd id="dash-rel-method" class="details-value details-value--muted">
+                      Demo interface (no engine connected)
+                    </dd>
+                  </div>
+
+                  <div class="details-row">
+                    <dt class="details-label">Model Validation Status</dt>
+                    <dd id="dash-rel-validation" class="details-value details-value--muted">Not available</dd>
+                  </div>
+
+                  <div class="details-row">
+                    <dt class="details-label">Confidence or Uncertainty</dt>
+                    <dd id="dash-rel-confidence" class="details-value details-value--muted">Not available</dd>
+                  </div>
+
+                  <div class="details-row">
+                    <dt class="details-label">Data Source</dt>
+                    <dd id="dash-rel-source" class="details-value details-value--muted">Not connected</dd>
+                  </div>
+                </dl>
+
+                <p id="dash-rel-notice" class="model-note">
+                  Model validation and prediction uncertainty are not available in the current prototype.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to Use Section -->
+    <section class="section" aria-labelledby="getting-started-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Instructions</span>
+          <h2 id="getting-started-heading" class="section-title">Getting Started</h2>
+        </div>
+
+        <ol class="getting-started-list">
+          <li class="getting-started-step">
+            <span class="getting-started-num">Step 01</span>
+            <p class="getting-started-text">
+              Select one of the example molecules or enter your own SMILES.
+            </p>
+          </li>
+
+          <li class="getting-started-step">
+            <span class="getting-started-num">Step 02</span>
+            <p class="getting-started-text">
+              Review the molecular input.
+            </p>
+          </li>
+
+          <li class="getting-started-step">
+            <span class="getting-started-num">Step 03</span>
+            <p class="getting-started-text">
+              Click Check Input or Generate Structure.
+            </p>
+          </li>
+
+          <li class="getting-started-step">
+            <span class="getting-started-num">Step 04</span>
+            <p class="getting-started-text">
+              Inspect the rendered 2D structure and parsed atom/bond counts.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>
